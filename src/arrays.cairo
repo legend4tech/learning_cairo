@@ -1,14 +1,14 @@
-// This section shows how to use arrays, spans and for loops
-
 #[cfg(test)]
-mod tests {
+mod test {
+    use core::array;
 
     #[test]
     fn test_array_macro() {
         let mut arr: Array<u8> = array![1, 2, 3];
         arr.append(4);
-        let removed_value = arr.pop_front();
-        let first_value = *arr.at(0);
+
+        let removed_value: Option<u8> = arr.pop_front();
+        let first_value: u8 = *arr.at(0);
         let test_value = *arr.get(0).unwrap().unbox();
 
         assert!(arr.len() == 3);
@@ -22,13 +22,15 @@ mod tests {
         for i in 0..arr.len() {
             sum += *arr.at(i);
         }
+
         sum
     }
 
     #[test]
-    fn test_iterate_array() {
+    fn test_array_iterate() {
         let arr: Array<u8> = array![1, 2, 3];
-        let sum = add_array(arr.span());
+
+        let sum: u8 = add_array(arr.span());
         assert!(sum == 6);
     }
 }

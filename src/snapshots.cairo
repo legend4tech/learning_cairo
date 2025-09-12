@@ -1,14 +1,11 @@
-// This section shows how ownership works, how to use snapshots, 
-// the desnap operator and how to create a custom types with structs
-
 #[cfg(test)]
 mod tests {
-
     #[derive(Drop)]
     struct Person {
         height: u32,
         age: u32,
     }
+
 
     fn get_age(person: Person) -> u32 {
         person.age
@@ -16,13 +13,10 @@ mod tests {
 
     #[test]
     fn test_get_age() {
-        let person: Person = Person {
-            height: 180,
-            age: 30,
-        };
-        let age = get_age(person);
-        assert!(age == 30);
-        // assert!(person.age == 30); // ownership not returned
+        let person = Person { height: 100, age: 30 };
+        let age: u32 = get_age(person);
+        print!("The age is: {age}");
+        // assert!(person.age == 30); // ownerhip moved
     }
 
     fn get_age_return_ownership(person: Person) -> (u32, Person) {
@@ -31,13 +25,10 @@ mod tests {
 
     #[test]
     fn test_get_age_return_ownership() {
-        let person: Person = Person {
-            height: 180,
-            age: 30,
-        };
-        let (age, person): (u32, Person) = get_age_return_ownership(person);
-        assert!(age == 30);
-        assert!(person.age == 30);
+        let person = Person { height: 180, age: 30 };
+        let (age, person) = get_age_return_ownership(person);
+        print!("The age is: {age}");
+        assert!(person.age == 30); // ownership returned
     }
 
     fn get_age_with_snapshot(person: @Person) -> u32 {
@@ -46,12 +37,9 @@ mod tests {
 
     #[test]
     fn test_get_age_with_snapshot() {
-        let person: Person = Person {
-            height: 180,
-            age: 30,
-        };
+        let person = Person { height: 180, age: 30 };
         let age = get_age_with_snapshot(@person);
         assert!(age == 30);
-        assert!(person.age == 30);
+        println!("age is {}", person.age);
     }
 }

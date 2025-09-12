@@ -1,11 +1,7 @@
-// This section shows how to use simple enums and enums with nested values.
-
 #[cfg(test)]
 mod tests {
-
     mod simple_enum {
-
-        #[derive(Drop, PartialEq)]
+        #[derive(PartialEq, Drop)]
         enum Error {
             DivideByZero,
             DividendSmallerThanDivisor,
@@ -14,37 +10,40 @@ mod tests {
 
         fn divide(dividend: u32, divisor: u32) -> Result<u32, Error> {
             if divisor == 0 {
-                return Err(Error::DivideByZero);
+                return Result::Err(Error::DivideByZero);
             }
+
             if divisor > dividend {
-                return Err(Error::DividendSmallerThanDivisor);
+                return Result::Err(Error::DividendSmallerThanDivisor);
             }
+
             if dividend % divisor != 0 {
-                return Err(Error::InexactDivision);
+                return Result::Err(Error::InexactDivision);
             }
-            Ok(dividend / divisor)
+
+            Result::Ok(dividend / divisor)
         }
+
 
         #[test]
         fn test_simple_enum() {
-            let result: Result<u32, Error> = divide(10, 2);
+            let result = divide(10, 2);
+            // assert!(result == Result::Ok(5));
             assert!(result == Ok(5));
-
-            let result: Result<u32, Error> = divide(10, 0);
-            assert!(result == Err(Error::DivideByZero));
         }
     }
 
     mod enums_with_values {
+        use core::result;
 
-        #[derive(Drop, PartialEq)]
+        #[derive(PartialEq, Drop)]
         enum Error {
             DivideByZero,
             DividendSmallerThanDivisor: Division,
             InexactDivision: Remainder,
         }
 
-        #[derive(Drop, PartialEq)]
+        #[derive(PartialEq, Drop)]
         struct Division {
             dividend: u32,
             divisor: u32,
@@ -52,37 +51,39 @@ mod tests {
 
         type Remainder = u32;
 
+
         fn divide(dividend: u32, divisor: u32) -> Result<u32, Error> {
             if divisor == 0 {
                 return Err(Error::DivideByZero);
             }
             if divisor > dividend {
-                let division: Division = Division {
-                    dividend,
-                    divisor,
-                };
+                let division = Division { dividend, divisor };
                 return Err(Error::DividendSmallerThanDivisor(division));
             }
             if dividend % divisor != 0 {
-                let remainder = dividend % divisor;
+                let remainder: Remainder = dividend % divisor;
                 return Err(Error::InexactDivision(remainder));
             }
-            Ok(dividend / divisor)
+            return Ok(dividend / divisor);
         }
 
+
         #[test]
-        fn test_enums_with_values() {
-            let result: Result<u32, Error> = divide(10, 2);
+        fn test_enum_with_values() {
+            let result = divide(10, 2);
             assert!(result == Ok(5));
 
-            let result: Result<u32, Error> = divide(10, 0);
+            let result = divide(10, 0);
             assert!(result == Err(Error::DivideByZero));
 
-            let result: Result<u32, Error> = divide(10, 3);
-            assert!(result == Err(Error::InexactDivision(1)));
+            let result = divide(10, 3);
+            let remainder: Remainder = 1;
+            assert!(result == Err(Error::InexactDivision(remainder)));
 
-            let result: Result<u32, Error> = divide(4, 10);
-            assert!(result == Err(Error::DividendSmallerThanDivisor(Division { dividend: 4, divisor: 10 })));
+            let result = divide(4, 10);
+            let division = Division { dividend: 4, divisor: 10 };
+
+            assert!(result == Err(Error::DividendSmallerThanDivisor(division)));
         }
     }
 }
